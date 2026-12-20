@@ -632,48 +632,45 @@ function toggleDrawer(open) {
     }
     async function logout() { await db.auth.signOut(); checkSession(); }
 
-    function showTab(tabName) {
-    let isHandlingPopState = false;
+  let isHandlingPopState = false;
 
-let isHandlingPopState = false;
+    function showTab(tabName, fromPopState = false) {
+      document.querySelectorAll('[id^="tab-"]').forEach(el => el.classList.add('hidden'));
+      document.getElementById(`tab-${tabName}`)?.classList.remove('hidden');
+      document.querySelectorAll('[data-tab]').forEach(btn =>
+        btn.classList.toggle('active', btn.dataset.tab === tabName)
+      );
+      if (tabName === 'reports' && lastReportRows.length === 0) generateReport();
 
-function showTab(tabName, fromPopState = false) {
-  document.querySelectorAll('[id^="tab-"]').forEach(el => el.classList.add('hidden'));
-  document.getElementById(`tab-${tabName}`)?.classList.remove('hidden');
-  document.querySelectorAll('[data-tab]').forEach(btn =>
-    btn.classList.toggle('active', btn.dataset.tab === tabName)
-  );
-  if (tabName === 'reports' && lastReportRows.length === 0) generateReport();
+      if (!fromPopState && history.state?.tab !== tabName) {
+        history.pushState({ tab: tabName }, '', `#${tabName}`);
+      }
+    }
 
-  if (!fromPopState && history.state?.tab !== tabName) {
-    history.pushState({ tab: tabName }, '', `#${tabName}`);
-  }
-}
+    window.addEventListener('popstate', (event) => {
+      if (isHandlingPopState) return;
+      isHandlingPopState = true;
 
-window.addEventListener('popstate', (event) => {
-  if (isHandlingPopState) return;
-  isHandlingPopState = true;
+      const openModal = document.querySelector('.modal-backdrop:not(.hidden)');
+      if (openModal) {
+        openModal.classList.add('hidden');
+        history.pushState({ tab: history.state?.tab || 'members' }, '');
+        isHandlingPopState = false;
+        return;
+      }
 
-  const openModal = document.querySelector('.modal-backdrop:not(.hidden)');
-  if (openModal) {
-    openModal.classList.add('hidden');
-    history.pushState({ tab: history.state?.tab || 'members' }, '');
-    isHandlingPopState = false;
-    return;
-  }
+      const drawer = document.getElementById('side-drawer');
+      if (drawer?.classList.contains('open')) {
+        toggleDrawer(false);
+        history.pushState({ tab: history.state?.tab || 'members' }, '');
+        isHandlingPopState = false;
+        return;
+      }
 
-  const drawer = document.getElementById('side-drawer');
-  if (drawer?.classList.contains('open')) {
-    toggleDrawer(false);
-    history.pushState({ tab: history.state?.tab || 'members' }, '');
-    isHandlingPopState = false;
-    return;
-  }
-
-  const targetTab = event.state?.tab || 'members';
-  showTab(targetTab, true);
-  isHandlingPopState = false;
-});
+      const targetTab = event.state?.tab || 'members';
+      showTab(targetTab, true);
+      isHandlingPopState = false;
+    });
     async function loadAllData() {
       await loadPlans();
       await loadMembers();
