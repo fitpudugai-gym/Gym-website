@@ -573,8 +573,8 @@ function toggleDrawer(open) {
     }
 
     checkSession();
-  </script>
-  <script>
+
+
   if ('serviceWorker' in navigator) {
     window.addEventListener('load', () => {
       navigator.serviceWorker.register('./sw.js')
@@ -582,4 +582,6 @@ function toggleDrawer(open) {
         .catch((err) => console.log('SW registration failed:', err));
     });
   }
-</script>
+
+  </script>
+
