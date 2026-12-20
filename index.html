@@ -49,7 +49,7 @@
     .tabs { display: flex; gap: 10px; margin-bottom: 16px; flex-wrap: wrap; }
     .tabs button { background: var(--card); color: var(--muted); border: 1px solid var(--border); }
     .tabs button.active { background: var(--primary); color: var(--primary-text); border-color: var(--primary); }
-    .bottom-nav { display: none; position: fixed; bottom: 0; left: 0; right: 0; background: #101318; border-top: 1px solid var(--border); z-index: 9999; padding: 6px 4px; gap: 4px; }
+ .bottom-nav { display: none; position: fixed; bottom: 0; left: 0; right: 0; background: #101318; border-top: 1px solid var(--border); z-index: 9999; padding: 6px 4px calc(6px + env(safe-area-inset-bottom)); gap: 4px; }
     .bottom-nav button { flex: 1; background: transparent; color: var(--muted); font-size: 11px; padding: 8px 2px; min-height: 48px; border-radius: 8px; }
     .bottom-nav button.active { background: var(--primary); color: var(--primary-text); }
     .stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 16px; }
