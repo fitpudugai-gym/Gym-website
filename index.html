@@ -175,6 +175,38 @@
         border-color: var(--primary);
       }
     }
+
+/* Hide the mobile drawer and menu button on desktop */
+@media (min-width: 769px) {
+  .side-drawer,
+  .drawer-backdrop,
+  .menu-toggle-btn {
+    display: none !important;
+  }
+}
+
+/* On mobile: keep the drawer off-screen until .open is toggled */
+@media (max-width: 768px) {
+  .desktop-tabs {
+    display: none; /* optional: hide the inline tabs on small screens */
+  }
+
+  .side-drawer {
+    position: fixed;
+    top: 0;
+    left: 0;
+    height: 100vh;
+    width: 240px;
+    z-index: 1000;
+    transform: translateX(-100%);
+    transition: transform 0.25s ease;
+  }
+
+  .side-drawer.open {
+    transform: translateX(0);
+  }
+}
+    
   </style>
 </head>
 <body>
