@@ -531,7 +531,7 @@ const m = cachedMembers.find(x => x.id === memberId);
 if (!m) return;
 document.getElementById('renew-member-id').value = m.id;
 document.getElementById('renew-member-name').textContent = m.full_name;
-document.getElementById('renew-current-expiry').textContent = Current expiry: ${m.expiry_date || 'None'};
+document.getElementById('renew-current-expiry').textContent = 'Current expiry: ' + (m.expiry_date || 'None');
 document.getElementById('renew-plan').value = m.plan_id || '';
 autoFillPrice('renew-plan', 'renew-amount');
 document.getElementById('renew-modal').classList.remove('hidden');
