@@ -467,8 +467,10 @@ if (st === 'present') presentCount++;
 }
 if (selectedDate === todayStr) document.getElementById('stat-today').textContent = presentCount;
 selectedAttendanceIds.clear();
-updateSelectedCounter();
-rfcCCMt9jxJsDqTBXGeaCrr616tdvW3emh();
+function updateSelectedCounter() {
+  document.getElementById('att-selected-count').textContent = selectedAttendanceIds.size + ' selected';
+}
+
 }
 function getFilteredAttendanceMembers() {
 const query = (document.getElementById('att-search')?.value || '').trim().toLowerCase();
