@@ -293,6 +293,40 @@
   </div>
 </div>
 
+<!-- EDIT PAYMENT MODAL -->
+<div id="edit-payment-modal" class="modal-backdrop hidden">
+  <div class="modal">
+    <h3>Edit Payment</h3>
+    <input type="hidden" id="edit-pay-id" />
+
+    <label>Member</label>
+    <input type="text" id="edit-pay-member-name" disabled style="opacity:0.7;" />
+
+    <label>Plan</label>
+    <select id="edit-pay-plan" onchange="autoFillPrice('edit-pay-plan', 'edit-pay-amount')"></select>
+
+    <label>Amount (₹)</label>
+    <input type="number" id="edit-pay-amount" placeholder="Amount" />
+
+    <label>Payment Method</label>
+    <select id="edit-pay-method">
+      <option value="cash">Cash</option>
+      <option value="upi">UPI</option>
+      <option value="card">Card</option>
+    </select>
+
+    <label>Payment Date</label>
+    <input type="date" id="edit-pay-date" />
+
+    <div class="modal-actions" style="justify-content: space-between;">
+      <button type="button" class="danger" onclick="deletePayment()">Delete</button>
+      <div style="display:flex; gap:8px;">
+        <button type="button" class="secondary" onclick="closeEditPaymentModal()">Cancel</button>
+        <button type="button" onclick="saveEditedPayment()">Save</button>
+      </div>
+    </div>
+  </div>
+</div>
 
   <!-- SETTINGS MODAL -->
   <div id="settings-modal" class="modal-backdrop hidden">
