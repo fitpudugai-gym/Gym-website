@@ -104,6 +104,9 @@ function openIdCardModal(memberId) {
   const shortCode = '#' + m.id.slice(0, 6).toUpperCase();
 
   document.getElementById('id-gym-name').textContent = gymName.toUpperCase();
+    const addrEl = document.getElementById('id-gym-address');
+  if (addrEl) addrEl.textContent = getGymSettings().gymAddress;
+
   const tag = document.getElementById('id-status-tag');
   tag.textContent = isExpired ? 'EXPIRED' : 'ACTIVE';
   tag.style.background = isExpired ? 'var(--danger)' : 'var(--primary)';
