@@ -264,7 +264,7 @@ document.getElementById('m-plan').innerHTML = '<option value="">Select Plan</opt
   if (editPayPlanSelect) editPayPlanSelect.innerHTML = '<option value="">No Plan</option>' + options;
 }
 
-}
+
 async function addPlan() {
 const name = document.getElementById('p-name').value.trim();
 const duration_days = Number(document.getElementById('p-days').value);
