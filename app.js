@@ -256,6 +256,11 @@ async function loadPlans() {
   document.getElementById('m-plan').innerHTML = `<option value="">Select Plan</option>${options}`;
   document.getElementById('pay-plan').innerHTML = `<option value="">Select Plan</option>${options}`;
   document.getElementById('renew-plan').innerHTML = `<option value="">Select Plan</option>${options}`;
+  document.getElementById('m-plan').innerHTML = `<option value="">Select Plan</option>${options}`;
+  document.getElementById('pay-plan').innerHTML = `<option value="">Select Plan</option>${options}`;
+  document.getElementById('renew-plan').innerHTML = `<option value="">Select Plan</option>${options}`;
+  document.getElementById('edit-member-plan').innerHTML = `<option value="">No Plan</option>${options}`; // <-- ADD THIS
+
 }
 async function addPlan() {
   const name = document.getElementById('p-name').value.trim();
