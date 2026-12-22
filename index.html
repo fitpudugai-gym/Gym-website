@@ -256,6 +256,41 @@
       </div>
     </div>
   </div>
+  <!-- EDIT MEMBER MODAL -->
+<div id="edit-member-modal" class="modal-backdrop hidden">
+  <div class="modal">
+    <h3>Edit Member</h3>
+    <input type="hidden" id="edit-member-id" />
+
+    <label>Full Name</label>
+    <input type="text" id="edit-member-name" placeholder="Full Name" />
+
+    <label>WhatsApp Number</label>
+    <input type="tel" id="edit-member-phone" placeholder="WhatsApp Number" />
+
+    <label>Plan</label>
+    <select id="edit-member-plan"></select>
+
+    <label>Join Date</label>
+    <input type="date" id="edit-member-join" />
+
+    <label>Expiry Date</label>
+    <input type="date" id="edit-member-expiry" />
+
+    <label>Update Photo (Optional)</label>
+    <input type="file" id="edit-member-photo" accept="image/*" onchange="previewEditPhoto(event)" />
+    <div id="edit-photo-preview-wrap" class="hidden" style="margin-top:8px; display:flex; align-items:center; gap:10px;">
+      <img id="edit-photo-preview-img" class="avatar-sm" style="width:44px; height:44px;" />
+      <button type="button" class="danger sm" onclick="removeEditPhoto()">Remove Photo</button>
+    </div>
+
+    <div class="modal-actions">
+      <button type="button" class="secondary" onclick="closeEditMemberModal()">Cancel</button>
+      <button type="button" onclick="saveEditedMember()">Save Changes</button>
+    </div>
+  </div>
+</div>
+
 
   <!-- SETTINGS MODAL -->
   <div id="settings-modal" class="modal-backdrop hidden">
