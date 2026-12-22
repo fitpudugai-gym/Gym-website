@@ -111,7 +111,17 @@ function openIdCardModal(memberId) {
   document.getElementById('id-member-plan').textContent = m.plans?.name || 'Standard';
   document.getElementById('id-join-date').textContent = m.join_date || '-';
   document.getElementById('id-expiry-date').textContent = m.expiry_date || 'No Expiry';
+
+  document.getElementById('id-wa-btn').onclick = () => {
+    const phone = formatWhatsAppPhone(m.phone);
+    if (!phone) return alert('No valid phone number saved.');
+    const msg = '*' + gymName.toUpperCase() + ' - DIGITAL MEMBER PASS*\n\nName: ' + m.full_name + '\nMember ID: ' + shortCode + '\nPlan: ' + (m.plans?.name || 'Membership') + '\nValid Until: ' + (m.expiry_date || '-') + '\n\nShow this pass at the front desk!';
+    window.open('https://wa.me' + phone + '?text=' + encodeURIComponent(msg), '_blank');
+  };
+
+  document.getElementById('idcard-modal').classList.remove('hidden');
 }
+
 
 async function downloadIdCardPNG() {
   const cardEl = document.getElementById('printable-id-card');
