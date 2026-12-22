@@ -8,6 +8,7 @@ const SUPABASE_ANON_KEY = 'sb_publishable_Q4DNGtD-sntv1TzWorp0eA_swJmg-Hj';
 const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
 let cachedPlans = [], cachedMembers = [];
+let cachedPayments = [];
 let currentAttendanceMap = new Map(), selectedAttendanceIds = new Set();
 let attStatusFilter = 'all', memberStatusFilter = 'all';
 let lastReportRows = [], lastReportHeaders = [];
@@ -576,19 +577,71 @@ closeRenewModal(); loadMembers(); loadPayments();
 async function loadPayments() {
   const { data, error } = await db.from('payments').select('*, members(full_name, phone), plans(name)').order('payment_date', { ascending: false });
   if (error) return alert(error.message);
-  document.getElementById('stat-revenue').textContent = '₹' + data.reduce((s, p) => s + Number(p.amount), 0).toLocaleString('en-IN');
-  document.getElementById('payments-table').innerHTML = data.map(p => {
+  cachedPayments = data || [];
+  document.getElementById('stat-revenue').textContent = '₹' + cachedPayments.reduce((s, p) => s + Number(p.amount), 0).toLocaleString('en-IN');
+  document.getElementById('payments-table').innerHTML = cachedPayments.map(p => {
     const mName = (p.members?.full_name || 'Member').replace(/'/g, "\\'");
     const pName = (p.plans?.name || 'Membership').replace(/'/g, "\\'");
-    return '<tr>' +
+    return '<tr onclick="openEditPaymentModal(\'' + p.id + '\')" style="cursor:pointer;" title="Click to edit payment">' +
       '<td>' + p.payment_date + '</td>' +
-      '<td>' + (p.members?.full_name || '-') + '</td>' +
+      '<td><strong style="text-decoration: underline dotted var(--border);">' + (p.members?.full_name || '-') + '</strong></td>' +
       '<td>' + (p.plans?.name || '-') + '</td>' +
       '<td style="text-transform:uppercase">' + p.payment_method + '</td>' +
       '<td>₹' + p.amount + '</td>' +
-      '<td><button class="whatsapp sm" onclick="sendWhatsAppReceipt(\'' + mName + '\',\'' + (p.members?.phone || '') + '\',\'' + pName + '\',\'' + p.amount + '\',\'' + p.payment_method + '\',\'' + p.payment_date + '\')">Receipt</button></td>' +
+      '<td><button class="whatsapp sm" onclick="event.stopPropagation(); sendWhatsAppReceipt(\'' + mName + '\',\'' + (p.members?.phone || '') + '\',\'' + pName + '\',\'' + p.amount + '\',\'' + p.payment_method + '\',\'' + p.payment_date + '\')">Receipt</button></td>' +
     '</tr>';
   }).join('');
+}
+
+function openEditPaymentModal(paymentId) {
+  const p = cachedPayments.find(x => x.id === paymentId);
+  if (!p) return;
+
+  document.getElementById('edit-pay-id').value = p.id;
+  document.getElementById('edit-pay-member-name').value = p.members?.full_name || 'Member';
+  document.getElementById('edit-pay-plan').value = p.plan_id || '';
+  document.getElementById('edit-pay-amount').value = p.amount || '';
+  document.getElementById('edit-pay-method').value = p.payment_method || 'cash';
+  document.getElementById('edit-pay-date').value = p.payment_date || todayStr;
+
+  document.getElementById('edit-payment-modal').classList.remove('hidden');
+}
+
+function closeEditPaymentModal() {
+  document.getElementById('edit-payment-modal').classList.add('hidden');
+}
+
+async function saveEditedPayment() {
+  const id = document.getElementById('edit-pay-id').value;
+  const plan_id = document.getElementById('edit-pay-plan').value || null;
+  const amount = Number(document.getElementById('edit-pay-amount').value);
+  const payment_method = document.getElementById('edit-pay-method').value;
+  const payment_date = document.getElementById('edit-pay-date').value;
+
+  if (!amount || !payment_date) return alert('Enter valid amount and date');
+
+  const { error } = await db
+    .from('payments')
+    .update({ plan_id, amount, payment_method, payment_date })
+    .eq('id', id);
+
+  if (error) return alert(error.message);
+
+  closeEditPaymentModal();
+  await loadPayments();
+  if (lastReportRows.length > 0) generateReport();
+}
+
+async function deletePayment() {
+  const id = document.getElementById('edit-pay-id').value;
+  if (!confirm('Delete this payment record? Total revenue will be updated.')) return;
+
+  const { error } = await db.from('payments').delete().eq('id', id);
+  if (error) return alert(error.message);
+
+  closeEditPaymentModal();
+  await loadPayments();
+  if (lastReportRows.length > 0) generateReport();
 }
 
 async function addPayment() {
