@@ -112,8 +112,22 @@ function openIdCardModal(memberId) {
   document.getElementById('id-join-date').textContent = m.join_date || '-';
   document.getElementById('id-expiry-date').textContent = m.expiry_date || 'No Expiry';
 
-   const qrData = encodeURIComponent(`GYM:${gymName}|ID:${m.id}|NAME:${m.full_name}`);
-  document.getElementById('id-qr-img').src = `https://qrserver.com{qrData}`;
+    const qrText = 'GYM:' + gymName + '|ID:' + m.id + '|NAME:' + m.full_name;
+  const qrImg = document.getElementById('id-qr-img');
+  const tempDiv = document.createElement('div');
+  new QRCode(tempDiv, {
+    text: qrText,
+    width: 120,
+    height: 120,
+    colorDark: '#090a0d',
+    colorLight: '#ffffff',
+    correctLevel: QRCode.CorrectLevel.M
+  });
+  const qrCanvas = tempDiv.querySelector('canvas');
+  if (qrCanvas) {
+    qrImg.src = qrCanvas.toDataURL('image/png');
+  }
+
 
 
   document.getElementById('id-wa-btn').onclick = () => {
