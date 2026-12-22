@@ -330,19 +330,36 @@
 </div>
 
   <!-- SETTINGS MODAL -->
-  <div id="settings-modal" class="modal-backdrop hidden">
-    <div class="modal">
-      <h3>Gym Branding & Handoff</h3>
-      <label>Gym Name</label>
-      <input id="set-gym-name" placeholder="e.g. Iron Pulse Fitness" />
-      <label>Default Country Code</label>
-      <input id="set-country-code" placeholder="91" />
-      <div class="modal-actions">
-        <button class="secondary" onclick="closeSettingsModal()">Cancel</button>
-        <button onclick="saveGymSettings()">Save Settings</button>
-      </div>
+<!-- SETTINGS MODAL -->
+<div id="settings-modal" class="modal-backdrop hidden">
+  <div class="modal">
+    <h3>Gym Settings</h3>
+
+    <label>Gym Name</label>
+    <input type="text" id="set-gym-name" placeholder="e.g., Power Fit" />
+
+    <label>Gym Location / Address (Shown on ID Card)</label>
+    <input type="text" id="set-gym-address" placeholder="e.g., Pudukkottai" />
+
+    <label>Default Country Code</label>
+    <input type="text" id="set-country-code" placeholder="91" />
+
+    <label>Due-Soon Alert Window (Days Before Expiry)</label>
+    <input type="number" id="set-due-days" min="1" max="30" placeholder="3" />
+
+    <label>Gym UPI ID (Included in WhatsApp Reminders)</label>
+    <input type="text" id="set-upi-id" placeholder="e.g., powerfit@okicici (Optional)" />
+
+    <label>WhatsApp Footer / Timings Note</label>
+    <input type="text" id="set-wa-footer" placeholder="e.g., Open 5:30 AM - 9:30 PM" />
+
+    <div class="modal-actions">
+      <button type="button" class="secondary" onclick="closeSettingsModal()">Cancel</button>
+      <button type="button" onclick="saveGymSettings()">Save Settings</button>
     </div>
   </div>
+</div>
+
 
 </body>
 </html>
