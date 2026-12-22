@@ -21,31 +21,46 @@ document.getElementById('m-join').value = todayStr;
 document.getElementById('att-date').value = todayStr;
 document.getElementById('rep-from').value = firstOfMonthStr;
 document.getElementById('rep-to').value = todayStr;
-
 // --- SETTINGS ---
 function getGymSettings() {
   return {
     gymName: localStorage.getItem('gym_manager_name') || 'Gym',
-    countryCode: localStorage.getItem('gym_manager_cc') || '91'
+    gymAddress: localStorage.getItem('gym_manager_address') || '',
+    countryCode: localStorage.getItem('gym_manager_cc') || '91',
+    dueDays: Number(localStorage.getItem('gym_manager_due_days')) || 3,
+    upiId: localStorage.getItem('gym_manager_upi') || '',
+    waFooter: localStorage.getItem('gym_manager_wa_footer') || ''
   };
 }
 function applyGymSettings() {
   const { gymName } = getGymSettings();
   document.getElementById('header-gym-name').textContent = gymName;
   document.getElementById('login-gym-title').textContent = gymName;
-  document.title = `${gymName} Manager`;
+  document.title = gymName + ' Manager';
 }
 function openSettingsModal() {
-  const { gymName, countryCode } = getGymSettings();
-  document.getElementById('set-gym-name').value = gymName;
-  document.getElementById('set-country-code').value = countryCode;
+  const s = getGymSettings();
+  document.getElementById('set-gym-name').value = s.gymName;
+  document.getElementById('set-gym-address').value = s.gymAddress;
+  document.getElementById('set-country-code').value = s.countryCode;
+  document.getElementById('set-due-days').value = s.dueDays;
+  document.getElementById('set-upi-id').value = s.upiId;
+  document.getElementById('set-wa-footer').value = s.waFooter;
   document.getElementById('settings-modal').classList.remove('hidden');
 }
-function closeSettingsModal() { document.getElementById('settings-modal').classList.add('hidden'); }
+function closeSettingsModal() {
+  document.getElementById('settings-modal').classList.add('hidden');
+}
 function saveGymSettings() {
   localStorage.setItem('gym_manager_name', document.getElementById('set-gym-name').value.trim() || 'Gym');
+  localStorage.setItem('gym_manager_address', document.getElementById('set-gym-address').value.trim());
   localStorage.setItem('gym_manager_cc', document.getElementById('set-country-code').value.replace(/\D/g, '') || '91');
-  applyGymSettings(); closeSettingsModal();
+  localStorage.setItem('gym_manager_due_days', Math.max(1, Number(document.getElementById('set-due-days').value) || 3));
+  localStorage.setItem('gym_manager_upi', document.getElementById('set-upi-id').value.trim());
+  localStorage.setItem('gym_manager_wa_footer', document.getElementById('set-wa-footer').value.trim());
+  applyGymSettings();
+  closeSettingsModal();
+  loadMembers();
 }
 applyGymSettings();
 
