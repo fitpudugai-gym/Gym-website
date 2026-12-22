@@ -380,6 +380,91 @@ async function deleteMember(id) {
   if (error) return alert(error.message);
   loadMembers(); loadAttendance(); loadPayments();
 }
+// --- EDIT MEMBER ---
+let editPhotoBase64 = undefined; // undefined = keep existing, null = remove, string = new photo
+
+function openEditMemberModal(memberId) {
+  const m = cachedMembers.find(x => x.id === memberId);
+  if (!m) return;
+
+  editPhotoBase64 = undefined;
+  document.getElementById('edit-member-id').value = m.id;
+  document.getElementById('edit-member-name').value = m.full_name || '';
+  document.getElementById('edit-member-phone').value = m.phone || '';
+  document.getElementById('edit-member-plan').value = m.plan_id || '';
+  document.getElementById('edit-member-join').value = m.join_date || '';
+  document.getElementById('edit-member-expiry').value = m.expiry_date || '';
+  document.getElementById('edit-member-photo').value = '';
+
+  const previewWrap = document.getElementById('edit-photo-preview-wrap');
+  const previewImg = document.getElementById('edit-photo-preview-img');
+  if (m.photo_url) {
+    previewImg.src = m.photo_url;
+    previewWrap.classList.remove('hidden');
+  } else {
+    previewWrap.classList.add('hidden');
+  }
+
+  document.getElementById('edit-member-modal').classList.remove('hidden');
+}
+
+function closeEditMemberModal() {
+  document.getElementById('edit-member-modal').classList.add('hidden');
+}
+
+function previewEditPhoto(event) {
+  const file = event.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = function(e) {
+    const img = new Image();
+    img.onload = function() {
+      const canvas = document.createElement('canvas');
+      const size = 200;
+      canvas.width = size; canvas.height = size;
+      const ctx = canvas.getContext('2d');
+      const minSide = Math.min(img.width, img.height);
+      const sx = (img.width - minSide) / 2;
+      const sy = (img.height - minSide) / 2;
+      ctx.drawImage(img, sx, sy, minSide, minSide, 0, 0, size, size);
+      editPhotoBase64 = canvas.toDataURL('image/jpeg', 0.75);
+      document.getElementById('edit-photo-preview-img').src = editPhotoBase64;
+      document.getElementById('edit-photo-preview-wrap').classList.remove('hidden');
+    };
+    img.src = e.target.result;
+  };
+  reader.readAsDataURL(file);
+}
+
+function removeEditPhoto() {
+  editPhotoBase64 = null;
+  document.getElementById('edit-member-photo').value = '';
+  document.getElementById('edit-photo-preview-wrap').classList.add('hidden');
+}
+
+async function saveEditedMember() {
+  const id = document.getElementById('edit-member-id').value;
+  const full_name = document.getElementById('edit-member-name').value.trim();
+  const phone = document.getElementById('edit-member-phone').value.trim();
+  const plan_id = document.getElementById('edit-member-plan').value || null;
+  const join_date = document.getElementById('edit-member-join').value || null;
+  const expiry_date = document.getElementById('edit-member-expiry').value || null;
+
+  if (!full_name) return alert('Enter member name');
+
+  const updates = { full_name, phone, plan_id, join_date, expiry_date };
+  if (editPhotoBase64 !== undefined) {
+    updates.photo_url = editPhotoBase64;
+  }
+
+  const { error } = await db.from('members').update(updates).eq('id', id);
+  if (error) return alert(error.message);
+
+  closeEditMemberModal();
+  await loadMembers();
+  await loadAttendance();
+}
+
 
 // --- BULK ATTENDANCE ---
 function setAttFilter(filter) {
