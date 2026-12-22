@@ -3,7 +3,7 @@ function toggleDrawer(open) {
   document.getElementById('drawer-backdrop')?.classList.toggle('open', open);
 }
 
-const SUPABASE_URL = 'https://supabase.co';
+const SUPABASE_URL = 'https://npwyqnvvjomklbejytbs.supabase.co';
 const SUPABASE_ANON_KEY = 'sb_publishable_Q4DNGtD-sntv1TzWorp0eA_swJmg-Hj';
 const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
