@@ -325,8 +325,10 @@ function renderMembers() {
       : `<span class="avatar-init">${(m.full_name || 'M').charAt(0).toUpperCase()}</span>`;
 
     return `
-      <tr>
-        <td>${avatarHtml}<strong>${m.full_name}</strong></td>
+            <td onclick="openEditMemberModal('${m.id}')" style="cursor:pointer;" title="Click to edit member">
+          ${avatarHtml}<strong style="text-decoration: underline dotted var(--border);">${m.full_name}</strong>
+        </td>
+
         <td>${m.phone || '-'}</td>
         <td>${m.plans ? m.plans.name : '-'}</td>
         <td>${m.expiry_date || '-'}</td>
