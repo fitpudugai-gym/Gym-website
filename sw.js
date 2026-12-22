@@ -1,4 +1,4 @@
-const CACHE_NAME = 'gym-manager-v4';
+const CACHE_NAME = 'gym-manager-v5';
 const ASSETS = [
   './',
   './index.html',
