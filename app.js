@@ -556,17 +556,23 @@ closeRenewModal(); loadMembers(); loadPayments();
 }
 // --- PAYMENTS ---
 async function loadPayments() {
-const { data, error } = await db.from('payments').select('*, members(full_name, phone), plans(name)').order('payment_date', { ascending: false });
-if (error) return alert(error.message);
-document.getElementById('stat-revenue').textContent = ₹${data.reduce((s, p) => s + Number(p.amount), 0).toLocaleString('en-IN')};
-document.getElementById('payments-table').innerHTML = data.map(p => {
-const mName = (p.members?.full_name || 'Member').replace(/'/g, "\'");
-const pName = (p.plans?.name || 'Membership').replace(/'/g, "\'");
-return `
-${p.payment_date}
-${p.members?.full_name || '-'}${p.plans?.name || '-'}${p.payment_method}₹${p.amount}Receipt`;
-}).join('');
+  const { data, error } = await db.from('payments').select('*, members(full_name, phone), plans(name)').order('payment_date', { ascending: false });
+  if (error) return alert(error.message);
+  document.getElementById('stat-revenue').textContent = '₹' + data.reduce((s, p) => s + Number(p.amount), 0).toLocaleString('en-IN');
+  document.getElementById('payments-table').innerHTML = data.map(p => {
+    const mName = (p.members?.full_name || 'Member').replace(/'/g, "\\'");
+    const pName = (p.plans?.name || 'Membership').replace(/'/g, "\\'");
+    return '<tr>' +
+      '<td>' + p.payment_date + '</td>' +
+      '<td>' + (p.members?.full_name || '-') + '</td>' +
+      '<td>' + (p.plans?.name || '-') + '</td>' +
+      '<td style="text-transform:uppercase">' + p.payment_method + '</td>' +
+      '<td>₹' + p.amount + '</td>' +
+      '<td><button class="whatsapp sm" onclick="sendWhatsAppReceipt(\'' + mName + '\',\'' + (p.members?.phone || '') + '\',\'' + pName + '\',\'' + p.amount + '\',\'' + p.payment_method + '\',\'' + p.payment_date + '\')">Receipt</button></td>' +
+    '</tr>';
+  }).join('');
 }
+
 async function addPayment() {
 const member_id = document.getElementById('pay-member').value;
 const plan_id = document.getElementById('pay-plan').value || null;
