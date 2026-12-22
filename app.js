@@ -482,18 +482,37 @@ return true;
 });
 }
 function rfcCCMt9jxJsDqTBXGeaCrr616tdvW3emh() {
-const selectedDate = document.getElementById('att-date').value || todayStr;
-const visible = getFilteredAttendanceMembers();
-document.getElementById('attendance-table').innerHTML = visible.map(m => {
-const isPlanExpired = m.expiry_date && m.expiry_date < selectedDate;
-const rec = currentAttendanceMap.get(m.id);
-const st = rec ? rec.status : 'unmarked';
-const badge = st === 'present' ? <span class="badge active">Present</span>
-: (st === 'absent' ? <span class="badge expired">Absent</span> : <span class="badge unmarked">Not Marked</span>);
-return `
-<input type="checkbox" \({selectedAttendanceIds.has(m.id) ? 'checked' : ''} onchange="toggleMemberSelect('\){m.id}', this.checked)" />
-${m.full_name}${m.phone || '-'}${isPlanExpired ? 'Expired' : 'Active'}${badge}${(st === 'present' && rec?.check_in_time) ? rec.check_in_time.slice(0, 5) : '-'}; }).join(''); const master = document.getElementById('att-select-all'); if (master) master.checked = visible.length > 0 && visible.every(m => selectedAttendanceIds.has(m.id)); } function toggleMemberSelect(id, checked) { checked ? selectedAttendanceIds.add(id) : selectedAttendanceIds.delete(id); updateSelectedCounter(); } function selectAllVisibleAttendance(flag) { getFilteredAttendanceMembers().forEach(m => flag ? selectedAttendanceIds.add(m.id) : selectedAttendanceIds.delete(m.id)); updateSelectedCounter(); rfcCCMt9jxJsDqTBXGeaCrr616tdvW3emh(); } function updateSelectedCounter() { document.getElementById('att-selected-count').textContent = ${selectedAttendanceIds.size} selected`;
+  const selectedDate = document.getElementById('att-date').value || todayStr;
+  const visible = getFilteredAttendanceMembers();
+  document.getElementById('attendance-table').innerHTML = visible.map(m => {
+    const isPlanExpired = m.expiry_date && m.expiry_date < selectedDate;
+    const rec = currentAttendanceMap.get(m.id);
+    const st = rec ? rec.status : 'unmarked';
+    const badge = st === 'present' ? '<span class="badge active">Present</span>'
+      : (st === 'absent' ? '<span class="badge expired">Absent</span>' : '<span class="badge unmarked">Not Marked</span>');
+    const checkedAttr = selectedAttendanceIds.has(m.id) ? 'checked' : '';
+    const timeText = (st === 'present' && rec?.check_in_time) ? rec.check_in_time.slice(0, 5) : '-';
+    return '<tr>' +
+      '<td><input type="checkbox" ' + checkedAttr + ' onchange="toggleMemberSelect(\'' + m.id + '\', this.checked)" /></td>' +
+      '<td>' + m.full_name + '</td>' +
+      '<td>' + (m.phone || '-') + '</td>' +
+      '<td><span class="badge ' + (isPlanExpired ? 'expired' : 'active') + '">' + (isPlanExpired ? 'Expired' : 'Active') + '</span></td>' +
+      '<td>' + badge + '</td>' +
+      '<td>' + timeText + '</td>' +
+      '<td class="actions">' +
+        '<button class="success sm" onclick="saveAttendanceStatusForIds([\'' + m.id + '\'], \'present\')">Present</button>' +
+        '<button class="danger sm" onclick="saveAttendanceStatusForIds([\'' + m.id + '\'], \'absent\')">Absent</button>' +
+      '</td>' +
+    '</tr>';
+  }).join('');
+  const master = document.getElementById('att-select-all');
+  if (master) master.checked = visible.length > 0 && visible.every(m => selectedAttendanceIds.has(m.id));
 }
+
+
+
+
+
 async function saveAttendanceStatusForIds(memberIds, status) {
 if (!memberIds.length) return alert('Select at least one member first.');
 const selectedDate = document.getElementById('att-date').value || todayStr;
