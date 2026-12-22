@@ -261,6 +261,12 @@ document.getElementById('m-plan').innerHTML = '<option value="">Select Plan</opt
   const editPlanSelect = document.getElementById('edit-member-plan');
   if (editPlanSelect) editPlanSelect.innerHTML = '<option value="">No Plan</option>' + options;
 
+    const editPlanSelect = document.getElementById('edit-member-plan');
+  if (editPlanSelect) editPlanSelect.innerHTML = '<option value="">No Plan</option>' + options;
+  const editPayPlanSelect = document.getElementById('edit-pay-plan');
+  if (editPayPlanSelect) editPayPlanSelect.innerHTML = '<option value="">No Plan</option>' + options;
+}
+
 }
 async function addPlan() {
 const name = document.getElementById('p-name').value.trim();
