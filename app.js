@@ -116,7 +116,7 @@ function openIdCardModal(memberId) {
     const phone = formatWhatsAppPhone(m.phone);
     if (!phone) return alert('No valid phone number saved.');
     const msg = '*' + gymName.toUpperCase() + ' - DIGITAL MEMBER PASS*\n\nName: ' + m.full_name + '\nMember ID: ' + shortCode + '\nPlan: ' + (m.plans?.name || 'Membership') + '\nValid Until: ' + (m.expiry_date || '-') + '\n\nShow this pass at the front desk!';
-       window.open('https://wa.me' + phone + '?text=' + encodeURIComponent(msg), '_blank');
+window.open('https://whatsapp.com' + phone + '&text=' + encodeURIComponent(msg), '_blank');
   };
 
   document.getElementById('idcard-modal').classList.remove('hidden');
