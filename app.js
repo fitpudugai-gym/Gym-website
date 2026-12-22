@@ -592,41 +592,43 @@ document.getElementById('rep-to-wrap').classList.toggle('hidden', hide);
 generateReport();
 }
 async function generateReport() {
-const type = document.getElementById('rep-type').value;
-const fromDate = document.getElementById('rep-from').value || firstOfMonthStr;
-const toDate = document.getElementById('rep-to').value || todayStr;
-const kpiEl = document.getElementById('report-kpis'), theadEl = document.getElementById('report-thead'), tbodyEl = document.getElementById('report-tbody');
-if (type === 'revenue') {
-const { data, error } = await db.from('payments').select('payment_date, amount, payment_method, members(full_name, phone), plans(name)').gte('payment_date', fromDate).lte('payment_date', toDate).order('payment_date', { ascending: false });
-if (error) return alert(error.message);
-const total = data.reduce((s, r) => s + Number(r.amount), 0);
-const cash = data.filter(r => r.payment_method === 'cash').reduce((s, r) => s + Number(r.amount), 0);
-const upi = data.filter(r => r.payment_method === 'upi').reduce((s, r) => s + Number(r.amount), 0);
-kpiEl.innerHTML = <div class="report-kpi"><span>Total Revenue</span><strong>₹${total.toLocaleString('en-IN')}</strong></div><div class="report-kpi"><span>Transactions</span><strong>${data.length}</strong></div><div class="report-kpi"><span>Cash</span><strong>₹${cash.toLocaleString('en-IN')}</strong></div><div class="report-kpi"><span>UPI</span><strong>₹${upi.toLocaleString('en-IN')}</strong></div>;
-lastReportHeaders = ['Date', 'Member', 'Phone', 'Plan', 'Method', 'Amount'];
-lastReportRows = data.map(r => [r.payment_date, r.members?.full_name || '-', r.members?.phone || '-', r.plans?.name || '-', (r.payment_method || '').toUpperCase(), r.amount]);
-theadEl.innerHTML = <tr>${lastReportHeaders.map(h => ${h}).join('')}</tr>;
-tbodyEl.innerHTML = lastReportRows.map(r => <tr>${r.map((c, i) => ${i === 5 ? '₹' + c : c}).join('')}</tr>).join('');
-} else if (type === 'attendance') {
-const { data, error } = await db.from('attendance').select('member_id, status').gte('check_in_date', fromDate).lte('check_in_date', toDate);
-if (error) return alert(error.message);
-const map = new Map(cachedMembers.map(m => [m.id, { name: m.full_name, phone: m.phone || '-', p: 0, a: 0 }]));
-(data || []).forEach(r => { if (map.has(r.member_id)) (r.status || 'present') === 'present' ? map.get(r.member_id).p++ : map.get(r.member_id).a++; });
-const arr = Array.from(map.values());
-kpiEl.innerHTML = <div class="report-kpi"><span>Present Marks</span><strong>${arr.reduce((s, r) => s + r.p, 0)}</strong></div><div class="report-kpi"><span>Absent Marks</span><strong style="color:var(--danger)">${arr.reduce((s, r) => s + r.a, 0)}</strong></div>;
-lastReportHeaders = ['Member', 'Phone', 'Present', 'Absent', 'Attendance %'];
-lastReportRows = arr.map(r => [r.name, r.phone, r.p, r.a, (r.p + r.a) ? Math.round((r.p / (r.p + r.a)) * 100) + '%' : '0%']);
-theadEl.innerHTML = <tr>${lastReportHeaders.map(h => ${h}).join('')}</tr>;
-tbodyEl.innerHTML = lastReportRows.map(r => <tr>${r.map(c => ${c}).join('')}</tr>).join('');
-} else {
-const dueMembers = cachedMembers.filter(m => m.expiry_date && m.expiry_date <= getDueThresholdDate());
-kpiEl.innerHTML = <div class="report-kpi"><span>Total Due / Expired</span><strong style="color:var(--danger)">${dueMembers.length}</strong></div>;
-lastReportHeaders = ['Member', 'Phone', 'Plan', 'Expiry Date', 'Status'];
-lastReportRows = dueMembers.map(m => [m.full_name, m.phone || '-', m.plans?.name || '-', m.expiry_date, m.expiry_date < todayStr ? 'Expired' : 'Due Soon']);
-theadEl.innerHTML = <tr>${lastReportHeaders.map(h => ${h}).join('')}</tr>;
-tbodyEl.innerHTML = lastReportRows.map(r => <tr>${r.map(c => ${c}).join('')}</tr>).join('');
+  const type = document.getElementById('rep-type').value;
+  const fromDate = document.getElementById('rep-from').value || firstOfMonthStr;
+  const toDate = document.getElementById('rep-to').value || todayStr;
+  const kpiEl = document.getElementById('report-kpis'), theadEl = document.getElementById('report-thead'), tbodyEl = document.getElementById('report-tbody');
+
+  if (type === 'revenue') {
+    const { data, error } = await db.from('payments').select('payment_date, amount, payment_method, members(full_name, phone), plans(name)').gte('payment_date', fromDate).lte('payment_date', toDate).order('payment_date', { ascending: false });
+    if (error) return alert(error.message);
+    const total = data.reduce((s, r) => s + Number(r.amount), 0);
+    const cash = data.filter(r => r.payment_method === 'cash').reduce((s, r) => s + Number(r.amount), 0);
+    const upi = data.filter(r => r.payment_method === 'upi').reduce((s, r) => s + Number(r.amount), 0);
+    kpiEl.innerHTML = '<div class="report-kpi"><span>Total Revenue</span><strong>₹' + total.toLocaleString('en-IN') + '</strong></div><div class="report-kpi"><span>Transactions</span><strong>' + data.length + '</strong></div><div class="report-kpi"><span>Cash</span><strong>₹' + cash.toLocaleString('en-IN') + '</strong></div><div class="report-kpi"><span>UPI</span><strong>₹' + upi.toLocaleString('en-IN') + '</strong></div>';
+    lastReportHeaders = ['Date', 'Member', 'Phone', 'Plan', 'Method', 'Amount'];
+    lastReportRows = data.map(r => [r.payment_date, r.members?.full_name || '-', r.members?.phone || '-', r.plans?.name || '-', (r.payment_method || '').toUpperCase(), r.amount]);
+    theadEl.innerHTML = '<tr>' + lastReportHeaders.map(h => '<th>' + h + '</th>').join('') + '</tr>';
+    tbodyEl.innerHTML = lastReportRows.map(r => '<tr>' + r.map((c, i) => '<td>' + (i === 5 ? '₹' + c : c) + '</td>').join('') + '</tr>').join('');
+  } else if (type === 'attendance') {
+    const { data, error } = await db.from('attendance').select('member_id, status').gte('check_in_date', fromDate).lte('check_in_date', toDate);
+    if (error) return alert(error.message);
+    const map = new Map(cachedMembers.map(m => [m.id, { name: m.full_name, phone: m.phone || '-', p: 0, a: 0 }]));
+    (data || []).forEach(r => { if (map.has(r.member_id)) (r.status || 'present') === 'present' ? map.get(r.member_id).p++ : map.get(r.member_id).a++; });
+    const arr = Array.from(map.values());
+    kpiEl.innerHTML = '<div class="report-kpi"><span>Present Marks</span><strong>' + arr.reduce((s, r) => s + r.p, 0) + '</strong></div><div class="report-kpi"><span>Absent Marks</span><strong style="color:var(--danger)">' + arr.reduce((s, r) => s + r.a, 0) + '</strong></div>';
+    lastReportHeaders = ['Member', 'Phone', 'Present', 'Absent', 'Attendance %'];
+    lastReportRows = arr.map(r => [r.name, r.phone, r.p, r.a, (r.p + r.a) ? Math.round((r.p / (r.p + r.a)) * 100) + '%' : '0%']);
+    theadEl.innerHTML = '<tr>' + lastReportHeaders.map(h => '<th>' + h + '</th>').join('') + '</tr>';
+    tbodyEl.innerHTML = lastReportRows.map(r => '<tr>' + r.map(c => '<td>' + c + '</td>').join('') + '</tr>').join('');
+  } else {
+    const dueMembers = cachedMembers.filter(m => m.expiry_date && m.expiry_date <= getDueThresholdDate());
+    kpiEl.innerHTML = '<div class="report-kpi"><span>Total Due / Expired</span><strong style="color:var(--danger)">' + dueMembers.length + '</strong></div>';
+    lastReportHeaders = ['Member', 'Phone', 'Plan', 'Expiry Date', 'Status'];
+    lastReportRows = dueMembers.map(m => [m.full_name, m.phone || '-', m.plans?.name || '-', m.expiry_date, m.expiry_date < todayStr ? 'Expired' : 'Due Soon']);
+    theadEl.innerHTML = '<tr>' + lastReportHeaders.map(h => '<th>' + h + '</th>').join('') + '</tr>';
+    tbodyEl.innerHTML = lastReportRows.map(r => '<tr>' + r.map(c => '<td>' + c + '</td>').join('') + '</tr>').join('');
+  }
 }
-}
+
 function exportReportCSV() {
 if (!lastReportHeaders.length) return alert('Generate a report first.');
 const csv = [lastReportHeaders.join(','), ...lastReportRows.map(r => r.map(v => "${String(v).replace(/"/g, '""')}").join(','))].join('\n');
