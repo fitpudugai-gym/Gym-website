@@ -247,8 +247,12 @@ if (error) return alert(error.message);
 cachedPlans = data;
 document.getElementById('plans-table').innerHTML = data.map(p => `
 ${p.name}${p.duration_days} days₹${p.price}Delete).join(''); 
-const options = data.map(p => ${p.name} (₹${p.price})).join('');
-document.getElementById('m-plan').innerHTML = Select Plan${options}; document.getElementById('pay-plan').innerHTML = Select Plan${options}; document.getElementById('renew-plan').innerHTML = Select Plan${options}; const editPlanSelect = document.getElementById('edit-member-plan'); if (editPlanSelect) editPlanSelect.innerHTML = No Plan${options}`;
+const options = data.map(p => ${p.name} (₹${p.price})).join('');  document.getElementById('m-plan').innerHTML = '<option value="">Select Plan</option>' + options;
+  document.getElementById('pay-plan').innerHTML = '<option value="">Select Plan</option>' + options;
+  document.getElementById('renew-plan').innerHTML = '<option value="">Select Plan</option>' + options;
+  const editPlanSelect = document.getElementById('edit-member-plan');
+  if (editPlanSelect) editPlanSelect.innerHTML = '<option value="">No Plan</option>' + options;
+
 }
 async function addPlan() {
 const name = document.getElementById('p-name').value.trim();
