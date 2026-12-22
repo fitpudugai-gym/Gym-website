@@ -245,9 +245,15 @@ async function loadPlans() {
 const { data, error } = await db.from('plans').select('*').order('duration_days');
 if (error) return alert(error.message);
 cachedPlans = data;
-document.getElementById('plans-table').innerHTML = data.map(p => `
-${p.name}${p.duration_days} days₹${p.price}Delete).join(''); 
-const options = data.map(p => ${p.name} (₹${p.price})).join('');  document.getElementById('m-plan').innerHTML = '<option value="">Select Plan</option>' + options;
+  document.getElementById('plans-table').innerHTML = data.map(p =>
+    '<tr><td>' + p.name + '</td><td>' + p.duration_days + ' days</td><td>₹' + p.price + '</td>' +
+    '<td><button class="danger sm" onclick="deletePlan(\'' + p.id + '\')">Delete</button></td></tr>'
+  ).join('');
+  const options = data.map(p =>
+    '<option value="' + p.id + '" data-price="' + p.price + '" data-days="' + p.duration_days + '">' + p.name + ' (₹' + p.price + ')</option>'
+  ).join('');
+
+document.getElementById('m-plan').innerHTML = '<option value="">Select Plan</option>' + options;
   document.getElementById('pay-plan').innerHTML = '<option value="">Select Plan</option>' + options;
   document.getElementById('renew-plan').innerHTML = '<option value="">Select Plan</option>' + options;
   const editPlanSelect = document.getElementById('edit-member-plan');
