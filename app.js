@@ -341,10 +341,7 @@ function renderMembers() {
           <button class="danger sm" onclick="deleteMember('${m.id}')">Delete</button>
         </td>
       </tr>
-    `;
-
-
-    `;
+    
   }).join('');
 }
 
