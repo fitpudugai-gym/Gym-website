@@ -111,7 +111,7 @@ function openIdCardModal(memberId) {
   document.getElementById('id-member-plan').textContent = m.plans?.name || 'Standard';
   document.getElementById('id-join-date').textContent = m.join_date || '-';
   document.getElementById('id-expiry-date').textContent = m.expiry_date || 'No Expiry';
-
+}
 
 async function downloadIdCardPNG() {
   const cardEl = document.getElementById('printable-id-card');
