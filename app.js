@@ -307,9 +307,12 @@ loadPlans();
 }
 // --- MEMBERS ---
 function getDueThresholdDate() {
-  const d = new Date(); d.setDate(d.getDate() + 3);
+  const { dueDays } = getGymSettings();
+  const d = new Date();
+  d.setDate(d.getDate() + dueDays);
   return d.toISOString().split('T')[0];
 }
+
 function setMemberFilter(filter) {
   memberStatusFilter = filter;
   document.querySelectorAll('[data-mfilter]').forEach(btn => btn.classList.toggle('active', btn.dataset.mfilter === filter));
