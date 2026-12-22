@@ -159,7 +159,7 @@ function sendWhatsAppReminder(memberId) {
   const msg = isExpired
     ? `Hi ${member.full_name}, your ${planName}${priceText} at ${gymName} Gym expired on ${member.expiry_date}. Renew today to keep your fitness streak going!`
     : `Hi ${member.full_name}, friendly reminder from ${gymName} Gym: your ${planName}${priceText} is due on ${member.expiry_date || 'soon'}. Visit the front desk anytime to renew!`;
-  window.open(`https://wa.me{phone}?text=${encodeURIComponent(msg)}`, '_blank');
+  window.open(`https://wa.me/${phone}?text=${encodeURIComponent(msg)}`, '_blank');
 }
 
 function sendWhatsAppReceipt(memberName, rawPhone, planName, amount, method, payDate) {
@@ -167,8 +167,9 @@ function sendWhatsAppReceipt(memberName, rawPhone, planName, amount, method, pay
   if (!phone) return alert(`No valid phone number saved for ${memberName}.`);
   const { gymName } = getGymSettings();
   const msg = `Payment Receipt - ${gymName} Gym\n\nMember: ${memberName}\nPlan: ${planName || 'Membership'}\nAmount Paid: ₹${amount}\nMethod: ${method.toUpperCase()}\nDate: ${payDate}\n\nThank you for training with us!`;
-  window.open(`https://wa.me{phone}?text=${encodeURIComponent(msg)}`, '_blank');
+  window.open(`https://wa.me/${phone}?text=${encodeURIComponent(msg)}`, '_blank');
 }
+
 
 // --- AUTH ---
 async function checkSession() {
