@@ -484,7 +484,7 @@ if (attStatusFilter === 'absent') return st !== 'present';
 return true;
 });
 }
-function rfcCCMt9jxJsDqTBXGeaCrr616tdvW3emh() {
+function renderAttendanceChecklist() {
   const selectedDate = document.getElementById('att-date').value || todayStr;
   const visible = getFilteredAttendanceMembers();
   document.getElementById('attendance-table').innerHTML = visible.map(m => {
@@ -511,10 +511,6 @@ function rfcCCMt9jxJsDqTBXGeaCrr616tdvW3emh() {
   const master = document.getElementById('att-select-all');
   if (master) master.checked = visible.length > 0 && visible.every(m => selectedAttendanceIds.has(m.id));
 }
-
-
-
-
 
 async function saveAttendanceStatusForIds(memberIds, status) {
 if (!memberIds.length) return alert('Select at least one member first.');
