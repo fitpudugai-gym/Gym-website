@@ -484,7 +484,7 @@ if (attStatusFilter === 'absent') return st !== 'present';
 return true;
 });
 }
-function renderAttendanceChecklist() {
+function rfcCCMt9jxJsDqTBXGeaCrr616tdvW3emh() {
   const selectedDate = document.getElementById('att-date').value || todayStr;
   const visible = getFilteredAttendanceMembers();
   document.getElementById('attendance-table').innerHTML = visible.map(m => {
@@ -512,18 +512,38 @@ function renderAttendanceChecklist() {
   if (master) master.checked = visible.length > 0 && visible.every(m => selectedAttendanceIds.has(m.id));
 }
 
-async function saveAttendanceStatusForIds(memberIds, status) {
-if (!memberIds.length) return alert('Select at least one member first.');
-const selectedDate = document.getElementById('att-date').value || todayStr;
-const nowTime = new Date().toTimeString().split(' ')[0];
-const { error: delErr } = await db.from('attendance').delete().eq('check_in_date', selectedDate).in('member_id', memberIds);
-if (delErr) return alert(delErr.message);
-const rows = memberIds.map(member_id => ({ member_id, check_in_date: selectedDate, check_in_time: status === 'present' ? nowTime : null, status }));
-const { error: insErr } = await db.from('attendance').insert(rows);
-if (insErr) return alert(insErr.message);
-await loadAttendance();
+function toggleMemberSelect(id, checked) {
+  checked ? selectedAttendanceIds.add(id) : selectedAttendanceIds.delete(id);
+  updateSelectedCounter();
 }
-async function bulkMarkAttendance(status) { await saveAttendanceStatusForIds(Array.from(selectedAttendanceIds), status); }
+
+function selectAllVisibleAttendance(flag) {
+  getFilteredAttendanceMembers().forEach(m => flag ? selectedAttendanceIds.add(m.id) : selectedAttendanceIds.delete(m.id));
+  updateSelectedCounter();
+  rfcCCMt9jxJsDqTBXGeaCrr616tdvW3emh();
+}
+
+function updateSelectedCounter() {
+  document.getElementById('att-selected-count').textContent = selectedAttendanceIds.size + ' selected';
+}
+
+async function saveAttendanceStatusForIds(memberIds, status) {
+  if (!memberIds.length) return alert('Select at least one member first.');
+  const selectedDate = document.getElementById('att-date').value || todayStr;
+  const nowTime = new Date().toTimeString().split(' ')[0];
+  const { error: delErr } = await db.from('attendance').delete().eq('check_in_date', selectedDate).in('member_id', memberIds);
+  if (delErr) return alert(delErr.message);
+  const rows = memberIds.map(member_id => ({ member_id, check_in_date: selectedDate, check_in_time: status === 'present' ? nowTime : null, status }));
+  const { error: insErr } = await db.from('attendance').insert(rows);
+  if (insErr) return alert(insErr.message);
+  await loadAttendance();
+}
+
+async function bulkMarkAttendance(status) {
+  await saveAttendanceStatusForIds(Array.from(selectedAttendanceIds), status);
+}
+
+
 // --- RENEW ---
 function openRenewModal(memberId) {
 const m = cachedMembers.find(x => x.id === memberId);
