@@ -112,8 +112,9 @@ function openIdCardModal(memberId) {
   document.getElementById('id-join-date').textContent = m.join_date || '-';
   document.getElementById('id-expiry-date').textContent = m.expiry_date || 'No Expiry';
 
-  const qrData = encodeURIComponent(`GYM:${gymName}|ID:${m.id}|NAME:${m.full_name}`);
+   const qrData = encodeURIComponent(`GYM:${gymName}|ID:${m.id}|NAME:${m.full_name}`);
   document.getElementById('id-qr-img').src = `https://qrserver.com{qrData}`;
+
 
   document.getElementById('id-wa-btn').onclick = () => {
     const phone = formatWhatsAppPhone(m.phone);
