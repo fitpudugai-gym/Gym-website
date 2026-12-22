@@ -331,13 +331,14 @@ function renderMembers() {
         <td>${m.plans ? m.plans.name : '-'}</td>
         <td>${m.expiry_date || '-'}</td>
         <td><span class="badge ${badgeClass}">${badgeLabel}</span></td>
-        <td class="actions">
+               <td class="actions">
           <button class="sm" onclick="openIdCardModal('${m.id}')">ID Card</button>
           <button class="whatsapp sm" onclick="sendWhatsAppReminder('${m.id}')">WhatsApp</button>
           <button class="success sm" onclick="openRenewModal('${m.id}')">Renew</button>
+          <button class="secondary sm" onclick="openEditMemberModal('${m.id}')">Edit</button>
           <button class="danger sm" onclick="deleteMember('${m.id}')">Delete</button>
         </td>
-      </tr>
+
     `;
   }).join('');
 }
