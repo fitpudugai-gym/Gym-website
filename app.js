@@ -246,7 +246,9 @@ const { data, error } = await db.from('plans').select('*').order('duration_days'
 if (error) return alert(error.message);
 cachedPlans = data;
 document.getElementById('plans-table').innerHTML = data.map(p => `
-${p.name}${p.duration_days} days₹${p.price}Delete).join(''); const options = data.map(p => ${p.name} (₹${p.price})).join(''); document.getElementById('m-plan').innerHTML = Select Plan${options}; document.getElementById('pay-plan').innerHTML = Select Plan${options}; document.getElementById('renew-plan').innerHTML = Select Plan${options}; const editPlanSelect = document.getElementById('edit-member-plan'); if (editPlanSelect) editPlanSelect.innerHTML = No Plan${options}`;
+${p.name}${p.duration_days} days₹${p.price}Delete).join(''); 
+const options = data.map(p => ${p.name} (₹${p.price})).join('');
+document.getElementById('m-plan').innerHTML = Select Plan${options}; document.getElementById('pay-plan').innerHTML = Select Plan${options}; document.getElementById('renew-plan').innerHTML = Select Plan${options}; const editPlanSelect = document.getElementById('edit-member-plan'); if (editPlanSelect) editPlanSelect.innerHTML = No Plan${options}`;
 }
 async function addPlan() {
 const name = document.getElementById('p-name').value.trim();
@@ -266,82 +268,104 @@ loadPlans();
 }
 // --- MEMBERS ---
 function getDueThresholdDate() {
-const d = new Date(); d.setDate(d.getDate() + 3);
-return d.toISOString().split('T')[0];
+  const d = new Date(); d.setDate(d.getDate() + 3);
+  return d.toISOString().split('T')[0];
 }
 function setMemberFilter(filter) {
-memberStatusFilter = filter;
-document.querySelectorAll('[data-mfilter]').forEach(btn => btn.classList.toggle('active', btn.dataset.mfilter === filter));
-renderMembers();
+  memberStatusFilter = filter;
+  document.querySelectorAll('[data-mfilter]').forEach(btn => btn.classList.toggle('active', btn.dataset.mfilter === filter));
+  renderMembers();
 }
 function filterDueMembers() { showTab('members'); setMemberFilter('due'); }
+
 async function loadMembers() {
-const { data, error } = await db.from('members').select('*, plans(name, price)').order('full_name', { ascending: true });
-if (error) return alert(error.message);
-cachedMembers = data;
-document.getElementById('stat-members').textContent = data.length;
-const dueThreshold = getDueThresholdDate();
-document.getElementById('stat-due').textContent = data.filter(m => m.expiry_date && m.expiry_date <= dueThreshold).length;
-renderMembers();
-rfcCCMt9jxJsDqTBXGeaCrr616tdvW3emh();
-document.getElementById('pay-member').innerHTML = <option value="">Select Member</option> +
-data.map(m => <option value="${m.id}">${m.full_name} ${m.phone ? '(' + m.phone + ')' : ''}</option>).join('');
+  const { data, error } = await db.from('members').select('*, plans(name, price)').order('full_name', { ascending: true });
+  if (error) return alert(error.message);
+  cachedMembers = data;
+  document.getElementById('stat-members').textContent = data.length;
+  const dueThreshold = getDueThresholdDate();
+  document.getElementById('stat-due').textContent = data.filter(m => m.expiry_date && m.expiry_date <= dueThreshold).length;
+  renderMembers();
+  rfcCCMt9jxJsDqTBXGeaCrr616tdvW3emh();
+  document.getElementById('pay-member').innerHTML = '<option value="">Select Member</option>' +
+    data.map(m => '<option value="' + m.id + '">' + m.full_name + (m.phone ? ' (' + m.phone + ')' : '') + '</option>').join('');
 }
+
 function renderMembers() {
-const query = document.getElementById('member-search').value.trim().toLowerCase();
-const dueThreshold = getDueThresholdDate();
-const filtered = cachedMembers.filter(m => {
-const matches = m.full_name.toLowerCase().includes(query) || (m.phone && m.phone.toLowerCase().includes(query));
-if (!matches) return false;
-if (memberStatusFilter === 'due') return m.expiry_date && m.expiry_date <= dueThreshold;
-if (memberStatusFilter === 'active') return !m.expiry_date || m.expiry_date >= todayStr;
-return true;
-});
-document.getElementById('members-table').innerHTML = filtered.map(m => {
-const isExpired = m.expiry_date && m.expiry_date < todayStr;
-const isDueSoon = !isExpired && m.expiry_date && m.expiry_date <= dueThreshold;
-const badgeClass = isExpired ? 'expired' : (isDueSoon ? 'expiring' : 'active');
-const badgeLabel = isExpired ? 'Expired' : (isDueSoon ? 'Due Soon' : 'Active');
-const avatarHtml = m.photo_url
-? <img src="${m.photo_url}" class="avatar-sm" />
-: <span class="avatar-init">${(m.full_name || 'M').charAt(0).toUpperCase()}</span>;
-return `
-\({avatarHtml}<strong style="text-decoration: underline dotted var(--border);">\){m.full_name}
-${m.phone || '-'}${m.plans ? m.plans.name : '-'}${m.expiry_date || '-'}${badgeLabel}`;
-}).join('');
+  const query = document.getElementById('member-search').value.trim().toLowerCase();
+  const dueThreshold = getDueThresholdDate();
+  const filtered = cachedMembers.filter(m => {
+    const matches = m.full_name.toLowerCase().includes(query) || (m.phone && m.phone.toLowerCase().includes(query));
+    if (!matches) return false;
+    if (memberStatusFilter === 'due') return m.expiry_date && m.expiry_date <= dueThreshold;
+    if (memberStatusFilter === 'active') return !m.expiry_date || m.expiry_date >= todayStr;
+    return true;
+  });
+
+  document.getElementById('members-table').innerHTML = filtered.map(m => {
+    const isExpired = m.expiry_date && m.expiry_date < todayStr;
+    const isDueSoon = !isExpired && m.expiry_date && m.expiry_date <= dueThreshold;
+    const badgeClass = isExpired ? 'expired' : (isDueSoon ? 'expiring' : 'active');
+    const badgeLabel = isExpired ? 'Expired' : (isDueSoon ? 'Due Soon' : 'Active');
+    const avatarHtml = m.photo_url
+      ? '<img src="' + m.photo_url + '" class="avatar-sm" />'
+      : '<span class="avatar-init">' + (m.full_name || 'M').charAt(0).toUpperCase() + '</span>';
+
+    return '<tr>' +
+      '<td onclick="openEditMemberModal(\'' + m.id + '\')" style="cursor:pointer;" title="Click to edit member">' +
+        avatarHtml + '<strong style="text-decoration: underline dotted var(--border);">' + m.full_name + '</strong>' +
+      '</td>' +
+      '<td>' + (m.phone || '-') + '</td>' +
+      '<td>' + (m.plans ? m.plans.name : '-') + '</td>' +
+      '<td>' + (m.expiry_date || '-') + '</td>' +
+      '<td><span class="badge ' + badgeClass + '">' + badgeLabel + '</span></td>' +
+      '<td class="actions">' +
+        '<button class="sm" onclick="openIdCardModal(\'' + m.id + '\')">ID Card</button>' +
+        '<button class="whatsapp sm" onclick="sendWhatsAppReminder(\'' + m.id + '\')">WhatsApp</button>' +
+        '<button class="success sm" onclick="openRenewModal(\'' + m.id + '\')">Renew</button>' +
+        '<button class="secondary sm" onclick="openEditMemberModal(\'' + m.id + '\')">Edit</button>' +
+        '<button class="danger sm" onclick="deleteMember(\'' + m.id + '\')">Delete</button>' +
+      '</td>' +
+    '</tr>';
+  }).join('');
 }
+
 async function addMember() {
-const full_name = document.getElementById('m-name').value.trim();
-const phone = document.getElementById('m-phone').value.trim();
-const plan_id = document.getElementById('m-plan').value || null;
-const join_date = document.getElementById('m-join').value;
-if (!full_name) return alert('Enter member name');
-let expiry_date = null;
-if (plan_id && join_date) {
-const plan = cachedPlans.find(p => p.id === plan_id);
-if (plan) {
-const d = new Date(join_date);
-d.setDate(d.getDate() + plan.duration_days);
-expiry_date = d.toISOString().split('T')[0];
+  const full_name = document.getElementById('m-name').value.trim();
+  const phone = document.getElementById('m-phone').value.trim();
+  const plan_id = document.getElementById('m-plan').value || null;
+  const join_date = document.getElementById('m-join').value;
+  if (!full_name) return alert('Enter member name');
+
+  let expiry_date = null;
+  if (plan_id && join_date) {
+    const plan = cachedPlans.find(p => p.id === plan_id);
+    if (plan) {
+      const d = new Date(join_date);
+      d.setDate(d.getDate() + plan.duration_days);
+      expiry_date = d.toISOString().split('T')[0];
+    }
+  }
+
+  const { data, error } = await db
+    .from('members')
+    .insert({ full_name, phone, plan_id, join_date, expiry_date, photo_url: compressedPhotoBase64 })
+    .select('id')
+    .single();
+  if (error) return alert(error.message);
+
+  document.getElementById('m-name').value = '';
+  document.getElementById('m-phone').value = '';
+  clearSelectedPhoto();
+  await loadMembers();
+  if (data?.id) openIdCardModal(data.id);
 }
-}
-const { data, error } = await db
-.from('members')
-.insert({ full_name, phone, plan_id, join_date, expiry_date, photo_url: compressedPhotoBase64 })
-.select('id')
-.single();
-if (error) return alert(error.message);
-document.getElementById('m-name').value = '';
-document.getElementById('m-phone').value = '';
-clearSelectedPhoto();
-await loadMembers();
-if (data?.id) openIdCardModal(data.id);
-}
+
 async function deleteMember(id) {
-if (!confirm('Delete this member and their records?')) return;
-const { error } = await db.from('members').delete().eq('id', id);
-if (error) return alert(error.message);
-loadMembers(); loadAttendance(); loadPayments();
+  if (!confirm('Delete this member and their records?')) return;
+  const { error } = await db.from('members').delete().eq('id', id);
+  if (error) return alert(error.message);
+  loadMembers(); loadAttendance(); loadPayments();
 }
 // --- EDIT MEMBER ---
 function openEditMemberModal(memberId) {
