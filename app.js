@@ -630,13 +630,17 @@ async function generateReport() {
 }
 
 function exportReportCSV() {
-if (!lastReportHeaders.length) return alert('Generate a report first.');
-const csv = [lastReportHeaders.join(','), ...lastReportRows.map(r => r.map(v => "${String(v).replace(/"/g, '""')}").join(','))].join('\n');
-const link = document.createElement('a');
-link.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8;' }));
-link.download = gym-report-${document.getElementById('rep-type').value}-${todayStr}.csv;
-link.click();
+  if (!lastReportHeaders.length) return alert('Generate a report first.');
+  const csv = [
+    lastReportHeaders.join(','),
+    ...lastReportRows.map(r => r.map(v => '"' + String(v).replace(/"/g, '""') + '"').join(','))
+  ].join('\n');
+  const link = document.createElement('a');
+  link.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8;' }));
+  link.download = 'gym-report-' + document.getElementById('rep-type').value + '-' + todayStr + '.csv';
+  link.click();
 }
+
 checkSession();
 if ('serviceWorker' in navigator) {
 window.addEventListener('load', () => {
