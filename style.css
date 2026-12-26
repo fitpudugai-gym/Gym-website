@@ -1,6 +1,6 @@
 :root {
   --bg: #090a0d; --card: #13161c; --input-bg: #1c2029;
-  --primary: #d4ff00; --primary-hover: #bce600; --primary-text: #090a0d;
+  --primary: #00c8ff; --primary-hover: #bce600; --primary-text: #090a0d;
   --text: #f3f4f6; --muted: #9ca3af; --border: #262b36;
   --danger: #ff3b5c; --success: #00e676; --warning: #ffb703; --whatsapp: #25d366;
 }
